@@ -4,7 +4,9 @@
 
 ## 实际完成范围
 
-豆包已真实交互一轮，会话及原文节选在 evidence/doubao-record.txt。src 是审查修订版。GitHub Actions、Docker Hub 和远程服务器尚未连接，不能将本地验证称为线上流水线成功。
+豆包已真实交互一轮，会话及原文节选在 evidence/doubao-record.txt。src 是审查修订版。项目已推送到 https://github.com/yufe2024/cloud-homework ，commit 2f7f788。真实运行 https://github.com/yufe2024/cloud-homework/actions/runs/48771389687 的 test 阶段4项测试通过，publish 的 Docker Hub 登录报 Password required，deploy 跳过，不能称全流水线成功。
+
+已配置 DOCKERHUB_USERNAME=yufe2026，已创建 lab 并加密配置 SSH_HOST、SSH_USER、SSH_PORT。仍需 Docker Hub Token、SSH_PRIVATE_KEY、核验后设置 SSH_KNOWN_HOSTS。获取的 ED25519 主机指纹是 SHA256:lxChJxxZ+V4L20TXQa7/c3JONucqsvxmY0u/T1m686k，尚待用户通过服务器控制台核对，因此没有信任或写入登录用 known_hosts。
 
 ## GitHub 配置
 
@@ -14,7 +16,7 @@
 
 在 Secrets 页添加 DOCKERHUB_TOKEN：仅对实验镜像仓库有写权限的 Docker Hub token。请自行在服务网页填写，不放入源码或聊天。
 
-在 Settings → Environments 创建 lab，并在其中添加 SSH_HOST、SSH_USER、SSH_PORT（通常22）、SSH_PRIVATE_KEY、SSH_KNOWN_HOSTS。后者填写通过可信渠道核对的服务器SSH主机公钥行，非用户登录公钥；非22端口需使用 [host]:port 格式。不要用关闭主机校验代替配置。
+在 Settings → Environments 创建 lab，并在其中添加 SSH_HOST、SSH_USER、SSH_PORT（通常22）、SSH_KNOWN_HOSTS。密钥登录填 SSH_PRIVATE_KEY；密码登录填 SSH_PASSWORD，二选一。密码只填写在 GitHub 的 lab Environment Secret 中，不写进聊天、源码或命令行。SSH_KNOWN_HOSTS 填写通过可信渠道核对的服务器SSH主机公钥行，非用户登录公钥；非22端口需使用 [host]:port 格式。不要用关闭主机校验代替配置。
 
 服务器需安装 Docker Engine、curl、bash；部署用户需要执行 Docker 的权限，且只在实验服务器使用。把该部署密钥对应的公钥加入目标用户 authorized_keys。工作流假定 Docker Hub 镜像公开可拉取；私有仓库需要预先在服务器使用只读凭据 docker login。服务器必须可从 GitHub runner 通过 SSH 连接，并能访问 Docker Hub。
 

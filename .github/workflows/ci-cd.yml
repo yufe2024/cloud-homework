@@ -59,6 +59,7 @@ jobs:
       SSH_USER: ${{ secrets.SSH_USER }}
       SSH_PORT: ${{ secrets.SSH_PORT }}
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
       SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
       IMAGE: ${{ needs.publish.outputs.image }}
     steps:
@@ -67,11 +68,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$SSH_HOST" && test -n "$SSH_USER" && test -n "$SSH_PRIVATE_KEY" && test -n "$SSH_KNOWN_HOSTS"
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KNOWN_HOSTS" ]; then
+            echo '::error::Configure SSH_HOST, SSH_USER and verified SSH_KNOWN_HOSTS in the lab environment'
+            exit 1
+          fi
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          trap 'rm -f ~/.ssh/id_ed25519' EXIT
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" bash -s -- "$IMAGE" < deploy.sh
+          if [ -n "$SSH_PRIVATE_KEY" ]; then
+            printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+            chmod 600 ~/.ssh/id_ed25519
+            trap 'rm -f ~/.ssh/id_ed25519' EXIT
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" bash -s -- "$IMAGE" < deploy.sh
+          elif [ -n "$SSH_PASSWORD" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq sshpass
+            export SSHPASS="$SSH_PASSWORD"
+            trap 'unset SSHPASS' EXIT
+            sshpass -e ssh -o StrictHostKeyChecking=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" bash -s -- "$IMAGE" < deploy.sh
+          else
+            echo '::error::Configure SSH_PRIVATE_KEY or SSH_PASSWORD in the lab environment'
+            exit 1
+          fi
 
