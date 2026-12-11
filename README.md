@@ -4,9 +4,9 @@
 
 ## 实际完成范围
 
-豆包已真实交互一轮，会话及原文节选在 evidence/doubao-record.txt。src 是审查修订版。项目已推送到 https://github.com/yufe2024/cloud-homework ，commit 2f7f788。真实运行 https://github.com/yufe2024/cloud-homework/actions/runs/48771389687 的 test 阶段4项测试通过，publish 的 Docker Hub 登录报 Password required，deploy 跳过，不能称全流水线成功。
+豆包已真实交互一轮，会话及原文节选在 evidence/doubao-record.txt。src 是审查修订版。项目已推送到 https://github.com/yufe2024/cloud-homework ，commit 2f7f788。真实运行 https://github.com/yufe2024/cloud-homework/actions/runs/48790335866 已完成修复重跑，test、publish、deploy 全部成功。远程容器 healthy，首页及 /health 均为 HTTP 200。
 
-已配置 DOCKERHUB_USERNAME=yufe2026，已创建 lab 并加密配置 SSH_HOST、SSH_USER、SSH_PORT。仍需 Docker Hub Token、SSH_PRIVATE_KEY、核验后设置 SSH_KNOWN_HOSTS。获取的 ED25519 主机指纹是 SHA256:lxChJxxZ+V4L20TXQa7/c3JONucqsvxmY0u/T1m686k，尚待用户通过服务器控制台核对，因此没有信任或写入登录用 known_hosts。
+已配置 DOCKERHUB_USERNAME=yufe2026，已创建 lab 并加密配置 SSH_HOST、SSH_USER、SSH_PORT。DOCKERHUB_TOKEN、SSH_PASSWORD、SSH_KNOWN_HOSTS 均已配置。密码登录时不需要 SSH_PRIVATE_KEY。获取的 ED25519 主机指纹是 SHA256:lxChJxxZ+V4L20TXQa7/c3JONucqsvxmY0u/T1m686k，已按用户授权首次连接的主机公钥进行严格校验，并登录服务器读取主机指纹确认一致。
 
 ## GitHub 配置
 
@@ -53,3 +53,4 @@ deploy.sh采用候选检查后替换单容器，切换阶段有短暂中断；�
 ## 提交包
 
 仅包含report.pdf与src下无注释实验源码和配置。HTML、证据原文、构建日志、报告辅助脚本保留工作目录，不进入提交压缩包。
+
